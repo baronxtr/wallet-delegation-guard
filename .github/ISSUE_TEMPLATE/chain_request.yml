@@ -1,0 +1,25 @@
+name: Chain request
+description: Ask for a new chain, or report a dead default endpoint
+labels: [enhancement]
+body:
+  - type: input
+    id: chain
+    attributes:
+      label: Chain name and numeric chain ID
+      placeholder: "Example Chain, 12345"
+    validations:
+      required: true
+  - type: input
+    id: rpc
+    attributes:
+      label: Public RPC URL (no API key)
+      description: It must answer eth_chainId with the ID above. See docs/adding-a-chain.md.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source for the chain ID and endpoint
+      description: Link to the chain's official documentation where possible.
+    validations:
+      required: true
