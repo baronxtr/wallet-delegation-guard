@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-15
+
+### Added
+
+- CLI and library that check an EVM address for EIP-7702 delegations across
+  nine chains: Ethereum, Base, BNB Smart Chain, Arbitrum One, Optimism,
+  Polygon, Avalanche C-Chain, Linea, and Scroll.
+- Per-chain classification: plain EOA, delegation (with delegate address),
+  malformed designator, contract, or unknown.
+- RPC trust check: an endpoint whose `eth_chainId` does not match the chain
+  is discarded, and unreachable chains are reported as unknown, never clean.
+- `--chain`, `--rpc`, `--timeout`, and `--json` options; exit codes 0, 2, 3,
+  and 64 for scripting and CI.
+- Test suite using injected fetch (no network), GitHub Actions CI on Node
+  18/20/22, contributor and security documentation, and a Bahasa Indonesia
+  README.
