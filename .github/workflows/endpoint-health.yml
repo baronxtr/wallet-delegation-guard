@@ -1,0 +1,18 @@
+name: Endpoint health
+
+on:
+  schedule:
+    # Weekly, Monday 03:17 UTC. Default RPC endpoints rot silently;
+    # this turns a dead endpoint into a visible failure.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-endpoints.mjs
