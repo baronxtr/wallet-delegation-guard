@@ -128,18 +128,38 @@ export async function checkAddress(address, options = {}) {
 
   let selected = CHAINS;
   if (options.chains?.length) {
-    selected = options.chains.map((key) => {
+    // Dedupe: "--chain base,base" (or "base,8453") must not double-count
+    // one chain in the summary.
+    const seen = new Set();
+    selected = [];
+    for (const key of options.chains) {
       const chain = findChain(key);
       if (!chain) {
         throw new TypeError(
           `Unknown chain: ${JSON.stringify(key)}. Known chains: ${CHAINS.map((c) => c.slug).join(", ")}`
         );
       }
-      return chain;
-    });
+      if (!seen.has(chain.slug)) {
+        seen.add(chain.slug);
+        selected.push(chain);
+      }
+    }
   }
 
   const overrides = options.rpcOverrides ?? {};
+  for (const [slug, url] of Object.entries(overrides)) {
+    // A mistyped override slug must fail loudly. Silently ignoring it would
+    // send the checked address to the default public RPC even though the
+    // user asked for their own endpoint.
+    if (!CHAINS.some((c) => c.slug === slug)) {
+      throw new TypeError(
+        `Unknown RPC override chain: ${JSON.stringify(slug)}. Known chains: ${CHAINS.map((c) => c.slug).join(", ")}`
+      );
+    }
+    if (typeof url !== "string" || url.trim() === "") {
+      throw new TypeError(`RPC override for ${slug} must be a non-empty URL string.`);
+    }
+  }
   const results = await Promise.all(
     selected.map((chain) =>
       checkChain(fetchImpl, chain, normalized, overrides[chain.slug] ?? chain.rpc, timeoutMs)
