@@ -99,3 +99,30 @@ test("checkAddress: RPC override URL is used", async () => {
   });
   assert.ok(seen.every((u) => u === "https://my-own-node.example"));
 });
+
+test("checkAddress: unknown RPC override slug fails instead of using the public RPC", async () => {
+  const fetchImpl = fakeFetch({});
+  await assert.rejects(
+    () =>
+      checkAddress(ADDRESS, {
+        fetchImpl,
+        chains: ["base"],
+        rpcOverrides: { bas: "https://my-own-node.example" },
+      }),
+    TypeError
+  );
+  await assert.rejects(
+    () => checkAddress(ADDRESS, { fetchImpl, rpcOverrides: { base: "" } }),
+    TypeError
+  );
+});
+
+test("checkAddress: duplicate chain selection is checked once", async () => {
+  const fetchImpl = fakeFetch({});
+  const report = await checkAddress(ADDRESS, {
+    fetchImpl,
+    chains: ["base", "8453", "base"],
+  });
+  assert.equal(report.summary.chainsChecked, 1);
+  assert.equal(report.results[0].slug, "base");
+});
