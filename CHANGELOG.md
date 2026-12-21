@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- An RPC override with an unknown chain slug (for example a typo in
+  `--rpc bas=<url>`) now fails with an error instead of being silently
+  ignored, which previously sent the checked address to the default public
+  RPC even though the user asked for their own endpoint. Empty override
+  URLs are rejected too.
+- Selecting the same chain twice (`--chain base,8453`) now checks it once
+  instead of double-counting it in the summary.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
