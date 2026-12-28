@@ -126,3 +126,19 @@ test("checkAddress: duplicate chain selection is checked once", async () => {
   assert.equal(report.summary.chainsChecked, 1);
   assert.equal(report.results[0].slug, "base");
 });
+
+test("checkAddress: malformed eth_chainId is not trusted", async () => {
+  // Number.parseInt("0x2105garbage", 16) === 8453 (Base), so a loose parse
+  // would trust an endpoint that answered nonsense.
+  for (const reported of ["0x2105garbage", "8453", 8453, "0x", null]) {
+    const fetchImpl = async (url, init) => {
+      const { method } = JSON.parse(init.body);
+      const result = method === "eth_chainId" ? reported : "0x";
+      return { ok: true, status: 200, json: async () => ({ result }) };
+    };
+    const report = await checkAddress(ADDRESS, { fetchImpl, chains: ["base"] });
+    assert.equal(report.results[0].status, "error", `reported=${JSON.stringify(reported)}`);
+    assert.match(report.results[0].error, /not trusted/);
+    assert.equal(report.summary.allChainsAnswered, false);
+  }
+});
