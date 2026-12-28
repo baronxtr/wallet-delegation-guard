@@ -69,7 +69,12 @@ async function checkChain(fetchImpl, chain, address, rpcUrl, timeoutMs) {
   };
   try {
     const reported = await rpcCall(fetchImpl, rpcUrl, "eth_chainId", [], timeoutMs);
-    const reportedId = Number.parseInt(reported, 16);
+    // Strict hex-quantity check: Number.parseInt("0x2105garbage", 16) is
+    // 8453, so a malformed eth_chainId must not pass the trust check.
+    const reportedId =
+      typeof reported === "string" && /^0x[0-9a-fA-F]+$/.test(reported)
+        ? Number.parseInt(reported, 16)
+        : NaN;
     if (reportedId !== chain.id) {
       return {
         ...base,
@@ -78,7 +83,7 @@ async function checkChain(fetchImpl, chain, address, rpcUrl, timeoutMs) {
         delegate: null,
         codeBytes: null,
         latencyMs: Date.now() - started,
-        error: `RPC endpoint reports chain ID ${reportedId}, expected ${chain.id}; response not trusted`,
+        error: `RPC endpoint reports chain ID ${Number.isNaN(reportedId) ? JSON.stringify(reported) : reportedId}, expected ${chain.id}; response not trusted`,
       };
     }
     const code = await rpcCall(fetchImpl, rpcUrl, "eth_getCode", [address, "latest"], timeoutMs);
