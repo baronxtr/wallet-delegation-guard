@@ -15,6 +15,10 @@ All notable changes to this project are documented here. The format follows
   URLs are rejected too.
 - Selecting the same chain twice (`--chain base,8453`) now checks it once
   instead of double-counting it in the summary.
+- A malformed `eth_chainId` result (for example `0x2105garbage`, a decimal
+  string, or a JSON number) no longer passes the RPC trust check. The loose
+  `parseInt` previously read `0x2105garbage` as Base's chain ID and trusted
+  the endpoint; such chains are now reported unknown, never clean.
 
 ## [0.1.0] - 2026-12-15
 
